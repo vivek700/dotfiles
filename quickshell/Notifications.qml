@@ -8,6 +8,7 @@ Item {
     height: label.height
 
     property int count: 0
+    property bool paused: false
 
     Process {
         id: countProc
@@ -18,6 +19,17 @@ Item {
                     return;
                 const n = parseInt(line.trim());
                 root.count = isNaN(n) ? 0 : n;
+            }
+        }
+        Component.onCompleted: running = true
+    }
+
+    Process {
+        id: pausedProc
+        command: ["sh", "-c", "dunstctl is-paused"]
+        stdout: SplitParser {
+            onRead: line => {
+                root.paused = line.trim() === "true";
             }
         }
         Component.onCompleted: running = true
@@ -41,6 +53,15 @@ Item {
         }
     }
 
+    Process {
+        id: pauseProc
+        command: ["sh", "-c", "dunstctl set-paused toggle"]
+        onExited: {
+            pausedProc.running = false;
+            pausedProc.running = true;
+        }
+    }
+
     Timer {
         interval: 2000
         running: true
@@ -48,6 +69,8 @@ Item {
         onTriggered: {
             countProc.running = false;
             countProc.running = true;
+            pausedProc.running = false;
+            pausedProc.running = true;
         }
     }
 
@@ -55,7 +78,7 @@ Item {
         id: label
         leftPadding: 2
         rightPadding: -4
-        text: "\uf0f3"
+        text: root.paused ? "\uf1f6" : "\uf0f3"
         color: root.count > 0 ? Theme.accent : Theme.muted
         font.pixelSize: Theme.fontSize
         font.family: Theme.font
@@ -63,14 +86,17 @@ Item {
         MouseArea {
             anchors.fill: parent
             cursorShape: Qt.PointingHandCursor
-            acceptedButtons: Qt.LeftButton | Qt.RightButton
+            acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
             onClicked: mouse => {
                 if (mouse.button === Qt.LeftButton) {
                     historyProc.running = false;
                     historyProc.running = true;
-                } else {
+                } else if (mouse.button === Qt.RightButton) {
                     closeAllProc.running = false;
                     closeAllProc.running = true;
+                } else {
+                    pauseProc.running = false;
+                    pauseProc.running = true;
                 }
             }
         }
