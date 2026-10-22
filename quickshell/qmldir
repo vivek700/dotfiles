@@ -1,1 +1,15 @@
 singleton Theme 1.0 Theme.qml
+Bar 1.0 Bar.qml
+Mpris 1.0 Mpris.qml
+singleton Time 1.0 Time.qml
+CalendarWidget 1.0 CalendarWidget.qml
+Notifications 1.0 Notifications.qml
+Tray 1.0 Tray.qml
+Clipboard 1.0 Clipboard.qml
+PipewireAudio 1.0 PipewireAudio.qml
+WindowTitle 1.0 WindowTitle.qml
+ClockWidget 1.0 ClockWidget.qml
+Ram 1.0 Ram.qml
+Workspaces 1.0 Workspaces.qml
+Cpu 1.0 Cpu.qml
+CpuTemp 1.0 CpuTemp.qml
