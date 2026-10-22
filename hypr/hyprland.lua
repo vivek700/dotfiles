@@ -66,7 +66,7 @@ hl.env("QT_WAYLAND_DISABLE_WINDOWDECORATION", "1")
 hl.env("QT_QPA_PLATFORMTHEME", "hyprqt6engine")
 
 hl.env("XDG_MENU_PREFIX", "arch-")
-hl.env("BROWSER", "thorium-browser")
+hl.env("BROWSER", "thorium-browser-avx2")
 hl.env("CLUTTER_BACKEND", "wayland")
 hl.env("GDK_BACKEND", "wayland,x11,*")
 hl.env("SDL_VIDEODRIVER", "wayland")
