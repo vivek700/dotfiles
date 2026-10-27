@@ -8,9 +8,6 @@ Rectangle {
     radius: 8
     border.color: Theme.accent
     border.width: 2
-    width: 230
-    height: 230
-
     property int currentMonth: new Date().getMonth()
     property int currentYear: new Date().getFullYear()
 
@@ -22,7 +19,7 @@ Rectangle {
         Text {
             Layout.alignment: Qt.AlignHCenter
             text: Qt.formatDate(new Date(root.currentYear, root.currentMonth, 1), "MMMM yyyy")
-            color: "#f1668b"
+            color: Theme.accent
             font.pixelSize: 15
             font.bold: true
             font.family: Theme.font
@@ -34,8 +31,8 @@ Rectangle {
             delegate: Text {
                 required property string shortName
                 text: shortName
-                color: "#f1668b"
-                font.pixelSize: 12
+                color: Theme.accent
+                font.pixelSize: Theme.fontSizeSm
                 font.family: Theme.font
                 horizontalAlignment: Text.AlignHCenter
             }

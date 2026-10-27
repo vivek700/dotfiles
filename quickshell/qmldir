@@ -1,6 +1,5 @@
 singleton Theme 1.0 Theme.qml
 Bar 1.0 Bar.qml
-Mpris 1.0 Mpris.qml
 singleton Time 1.0 Time.qml
 CalendarWidget 1.0 CalendarWidget.qml
 Notifications 1.0 Notifications.qml

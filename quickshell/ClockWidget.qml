@@ -3,15 +3,30 @@ import Quickshell
 
 Item {
     id: root
-    property var panelWindow
     property bool displayDate: false
     width: clockText.width
     height: clockText.height
+
+    function shiftMonth(delta) {
+        const d = new Date(calWidget.currentYear, calWidget.currentMonth + delta, 1);
+        calWidget.currentMonth = d.getMonth();
+        calWidget.currentYear = d.getFullYear();
+    }
+
+    function resetMonth() {
+        const now = new Date();
+        calWidget.currentMonth = now.getMonth();
+        calWidget.currentYear = now.getFullYear();
+    }
+
     Text {
         id: clockText
         color: Theme.accent
         font.family: Theme.font
         font.pixelSize: Theme.fontSize
+        font.features: ({
+                "tnum": 1
+            })
         text: root.displayDate ? Time.date : Time.time
     }
 
@@ -22,21 +37,41 @@ Item {
                 delayTimer.start();
             } else {
                 delayTimer.stop();
+                showAnim.stop();
                 calendarPopup.visible = false;
                 calWidget.opacity = 0;
                 calWidget.scale = 0.9;
-                calWidget.currentMonth = new Date().getMonth();
-                calWidget.currentYear = new Date().getFullYear();
+                root.resetMonth();
             }
         }
     }
+
     Timer {
         id: delayTimer
-        interval: 500  // ms delay
+        interval: 500
         onTriggered: {
             calendarPopup.visible = true;
-            calWidget.scale = 0.9;
-            showAnim.start();
+            showAnim.restart();
+        }
+    }
+
+    ParallelAnimation {
+        id: showAnim
+        NumberAnimation {
+            target: calWidget
+            property: "opacity"
+            from: 0
+            to: 1
+            duration: 200
+            easing.type: Easing.OutQuad
+        }
+        NumberAnimation {
+            target: calWidget
+            property: "scale"
+            from: 0.9
+            to: 1
+            duration: 200
+            easing.type: Easing.OutQuad
         }
     }
 
@@ -44,33 +79,17 @@ Item {
         cursorShape: Qt.PointingHandCursor
         anchors.fill: parent
         onWheel: event => {
-            if (event.angleDelta.y < 0) {
-                if (calWidget.currentMonth === 11) {
-                    calWidget.currentMonth = 0;
-                    calWidget.currentYear++;
-                } else {
-                    calWidget.currentMonth++;
-                }
-            } else {
-                if (calWidget.currentMonth === 0) {
-                    calWidget.currentMonth = 11;
-                    calWidget.currentYear--;
-                } else {
-                    calWidget.currentMonth--;
-                }
-            }
+            if (event.angleDelta.y !== 0)
+                root.shiftMonth(event.angleDelta.y < 0 ? 1 : -1);
         }
-        onClicked: mouse => {
-            root.displayDate = !root.displayDate;
-        }
+        onClicked: root.displayDate = !root.displayDate
     }
 
     PopupWindow {
         id: calendarPopup
         visible: false
-        anchor.margins.top: 22
-        anchor.window: root.panelWindow
         anchor.item: clockText
+        anchor.margins.top: clockText.height + 4
         anchor.edges: Edges.Bottom
         anchor.gravity: Edges.Bottom
         implicitWidth: 300
@@ -81,17 +100,8 @@ Item {
             id: calWidget
             anchors.fill: parent
             opacity: 0
+            scale: 0.9
             transformOrigin: Item.Top
-
-            NumberAnimation {
-                id: showAnim
-                target: calWidget
-                properties: "opacity,scale"
-                from: 0
-                to: 1
-                duration: 200
-                easing.type: Easing.OutQuad
-            }
         }
     }
 }

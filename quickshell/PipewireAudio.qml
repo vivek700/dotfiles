@@ -1,67 +1,108 @@
 import QtQuick
 import QtQuick.Layouts
+import Quickshell
 import Quickshell.Io
 import Quickshell.Services.Pipewire
 
 RowLayout {
     id: root
-    property var sink: Pipewire.defaultAudioSink
-    property var source: Pipewire.defaultAudioSource
-    property bool headphones: false
+
+    readonly property PwNode sink: Pipewire.defaultAudioSink
+    readonly property PwNode source: Pipewire.defaultAudioSource
+
+    // Active port of the default sink, e.g. "analog-output-headphones"
+    property string port: ""
+    readonly property bool headphones: port.includes("headphone")
 
     PwObjectTracker {
-        objects: [root.sink, root.source].filter(x => x != null)
+        objects: [root.sink, root.source]
     }
 
-    function safeVolume(node) {
+    function volumePercent(node) {
         if (!node?.ready)
             return 0;
         const vol = node.audio?.volume;
         return isNaN(vol) ? 0 : Math.round(vol * 100);
     }
 
-    function safeMuted(node) {
-        if (!node?.ready)
-            return false;
-        return node.audio?.muted ?? false;
+    function isMuted(node) {
+        return node?.ready ? (node.audio?.muted ?? false) : false;
     }
+
+    function toggleMute(node) {
+        if (node?.ready)
+            node.audio.muted = !node.audio.muted;
+    }
+
+    function adjustVolume(node, step) {
+        if (!node?.ready)
+            return;
+        const vol = node.audio.volume;
+        if (isNaN(vol))
+            return;
+        node.audio.volume = Math.max(0, Math.min(1, vol + step));
+    }
+
+    // Refresh the active port when the default sink changes
+    onSinkChanged: portDebounce.restart()
+    Component.onCompleted: portDebounce.restart()
 
     Process {
         id: portProc
-        command: ["sh", "-c", "pactl list sinks | grep 'Active Port'"]
-        stdout: SplitParser {
-            onRead: line => {
-                if (!line)
-                    return;
-                root.headphones = line.includes("headphone");
+        command: ["pactl", "--format=json", "list", "sinks"]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                try {
+                    const sinks = JSON.parse(this.text);
+                    const s = sinks.find(x => x.name === root.sink?.name);
+                    root.port = s?.active_port ?? "";
+                } catch (e) {
+                    root.port = "";
+                }
             }
         }
-        Component.onCompleted: running = true
+    }
+
+    // Debounce: several events can arrive at once
+    Timer {
+        id: portDebounce
+        interval: 150
+        onTriggered: {
+            if (!portProc.running)
+                portProc.exec(portProc.command);
+        }
+    }
+
+    // Event-driven instead of polling
+    Process {
+        id: subProc
+        command: ["pactl", "subscribe"]
+        running: true
+        stdout: SplitParser {
+            onRead: line => {
+                if (line.includes(" on sink #") || line.includes(" on server"))
+                    portDebounce.restart();
+            }
+        }
+        // Restart if pipewire-pulse restarts
+        onExited: subRestart.start()
     }
 
     Timer {
+        id: subRestart
         interval: 2000
-        running: true
-        repeat: true
-        onTriggered: {
-            portProc.running = false;
-            portProc.running = true;
-        }
-    }
-
-    Process {
-        id: pavucontrolProc
-        command: ["pavucontrol"]
+        onTriggered: subProc.running = true
     }
 
     Text {
+        id: sinkText
+        readonly property bool muted: root.isMuted(root.sink)
         text: {
-            const vol = root.safeVolume(root.sink);
-            const muted = root.safeMuted(root.sink);
-            const icon = muted ? "\uf466" : root.headphones ? "\uf025" : vol < 33 ? "\uf027" : "\uF028";
+            const vol = root.volumePercent(root.sink);
+            const icon = muted ? "\uf466" : root.headphones ? "\uf025" : vol < 33 ? "\uf027" : "\uf028";
             return icon + " " + vol + "% ";
         }
-        color: safeMuted(sink) ? Theme.muted : Theme.text
+        color: muted ? Theme.muted : Theme.text
         font.pixelSize: Theme.fontSize
         font.family: Theme.font
 
@@ -70,32 +111,20 @@ RowLayout {
             cursorShape: Qt.PointingHandCursor
             acceptedButtons: Qt.LeftButton | Qt.RightButton
             onClicked: mouse => {
-                if (mouse.button === Qt.LeftButton) {
-                    if (root.sink?.ready)
-                        root.sink.audio.muted = !root.sink.audio.muted;
-                } else {
-                    pavucontrolProc.running = false;
-                    pavucontrolProc.running = true;
-                }
+                if (mouse.button === Qt.LeftButton)
+                    root.toggleMute(root.sink);
+                else
+                    Quickshell.execDetached(["pavucontrol"]);
             }
-            onWheel: event => {
-                if (!root.sink?.ready)
-                    return;
-                const vol = root.sink.audio.volume;
-                if (isNaN(vol))
-                    return;
-                root.sink.audio.volume = event.angleDelta.y > 0 ? Math.min(1.0, vol + 0.01) : Math.max(0.0, vol - 0.01);
-            }
+            onWheel: event => root.adjustVolume(root.sink, event.angleDelta.y > 0 ? 0.01 : -0.01)
         }
     }
 
     Text {
-        text: {
-            const vol = root.safeVolume(root.source);
-            const muted = root.safeMuted(root.source);
-            return (muted ? "\uf131" : "\uf130" + " " + vol + "%");
-        }
-        color: safeMuted(source) ? Theme.muted : Theme.text
+        id: sourceText
+        readonly property bool muted: root.isMuted(root.source)
+        text: (muted ? "\uf131" : "\uf130") + " " + root.volumePercent(root.source) + "%"
+        color: muted ? Theme.muted : Theme.text
         font.pixelSize: Theme.fontSize
         font.family: Theme.font
 
@@ -104,22 +133,12 @@ RowLayout {
             cursorShape: Qt.PointingHandCursor
             acceptedButtons: Qt.LeftButton | Qt.RightButton
             onClicked: mouse => {
-                if (mouse.button === Qt.LeftButton) {
-                    if (root.source?.ready)
-                        root.source.audio.muted = !root.source.audio.muted;
-                } else {
-                    pavucontrolProc.running = false;
-                    pavucontrolProc.running = true;
-                }
+                if (mouse.button === Qt.LeftButton)
+                    root.toggleMute(root.source);
+                else
+                    Quickshell.execDetached(["pavucontrol"]);
             }
-            onWheel: event => {
-                if (!root.source?.ready)
-                    return;
-                const vol = root.source.audio.volume;
-                if (isNaN(vol))
-                    return;
-                root.source.audio.volume = event.angleDelta.y > 0 ? Math.min(1.0, vol + 0.01) : Math.max(0.0, vol - 0.01);
-            }
+            onWheel: event => root.adjustVolume(root.source, event.angleDelta.y > 0 ? 0.01 : -0.01)
         }
     }
 }

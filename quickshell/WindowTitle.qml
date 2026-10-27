@@ -4,17 +4,6 @@ import Quickshell.Hyprland
 
 RowLayout {
     spacing: 6
-
-    // Image {
-    //     width: 14
-    //     height: 14
-    //     sourceSize.width: 20
-    //     sourceSize.height: 20
-    //     fillMode: Image.PreserveAspectFit
-    //     source: "image://icon/" + (Hyprland.activeToplevel?.lastIpcObject.class ?? "application-x-executable")
-    //     clip: true
-    // }
-
     Text {
         Layout.maximumWidth: 180
         text: Hyprland.activeToplevel?.title ?? ""

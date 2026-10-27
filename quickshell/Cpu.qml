@@ -1,5 +1,4 @@
 import QtQuick
-import Quickshell
 import Quickshell.Io
 
 Item {
@@ -7,26 +6,39 @@ Item {
     width: label.width
     height: label.height
 
-    property var prevIdle: 0
-    property var prevTotal: 0
+    property real prevIdle: 0
+    property real prevTotal: 0
     property int usage: 0
-    Process {
-        id: proc
-        command: ["sh", "-c", "head -1 /proc/stat"]
-        stdout: SplitParser {
-            onRead: line => {
-                if (!line)
-                    return;
-                const parts = line.trim().split(/\s+/);
-                const idle = parseInt(parts[4]) + parseInt(parts[5]);
-                const total = parts.slice(1, 8).reduce((a, b) => a + parseInt(b), 0);
-                const diffIdle = idle - root.prevIdle;
-                const diffTotal = total - root.prevTotal;
-                if (diffTotal > 0)
-                    root.usage = Math.round((1 - diffIdle / diffTotal) * 100);
+    property bool primed: false
+
+    FileView {
+        id: statFile
+        path: "/proc/stat"
+        onTextChanged: {
+            const text = statFile.text();
+            const line = text.split("\n")[0];
+            if (!line || !line.startsWith("cpu"))
+                return;
+
+            const parts = line.trim().split(/\s+/);
+            const idle = Number(parts[4]) + Number(parts[5]);
+            const total = parts.slice(1, 9).reduce((a, b) => a + Number(b), 0);
+
+            if (!root.primed) {
+                root.primed = true;
                 root.prevIdle = idle;
                 root.prevTotal = total;
+                root.usage = total > 0 ? Math.round((1 - idle / total) * 100) : 0;
+                return;
             }
+
+            const diffIdle = idle - root.prevIdle;
+            const diffTotal = total - root.prevTotal;
+            if (diffTotal > 0)
+                root.usage = Math.round((1 - diffIdle / diffTotal) * 100);
+
+            root.prevIdle = idle;
+            root.prevTotal = total;
         }
     }
 
@@ -34,14 +46,12 @@ Item {
         interval: 1000
         running: true
         repeat: true
-        onTriggered: {
-            proc.running = false;
-            proc.running = true;
-        }
+        onTriggered: statFile.reload()
     }
+
     Text {
         id: label
-        text: "\uf4bc " + root.usage + "%"
+        text: "\uf4bc " + String(root.usage).padStart(1) + "%"
         font.family: Theme.font
         font.pixelSize: Theme.fontSize
         color: Theme.accent
