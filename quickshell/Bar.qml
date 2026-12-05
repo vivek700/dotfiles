@@ -9,7 +9,7 @@ PanelWindow {
         left: true
         right: true
     }
-    implicitHeight: 34
+    implicitHeight: 32
     // color: workspaces.currentHasWindows ? Theme.background : "transparent"
     color: "transparent"
 

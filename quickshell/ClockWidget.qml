@@ -4,8 +4,8 @@ import Quickshell
 Item {
     id: root
     property bool displayDate: false
-    width: clockText.width
-    height: clockText.height
+    width: clockText.implicitWidth
+    height: clockText.implicitHeight
 
     function shiftMonth(delta) {
         const d = new Date(calWidget.currentYear, calWidget.currentMonth + delta, 1);
@@ -21,6 +21,7 @@ Item {
 
     Text {
         id: clockText
+        anchors.verticalCenter: parent.verticalCenter
         color: Theme.accent
         font.family: Theme.font
         font.pixelSize: Theme.fontSize
