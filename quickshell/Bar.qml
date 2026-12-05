@@ -10,14 +10,15 @@ PanelWindow {
         right: true
     }
     implicitHeight: 34
-    color: workspaces.currentHasWindows ? Theme.background : "transparent"
+    // color: workspaces.currentHasWindows ? Theme.background : "transparent"
+    color: "transparent"
 
-    Behavior on color {
-        ColorAnimation {
-            duration: 300
-            easing.type: Easing.InOutQuad
-        }
-    }
+    // Behavior on color {
+    //     ColorAnimation {
+    //         duration: 300
+    //         easing.type: Easing.InOutQuad
+    //     }
+    // }
 
     //left side
     RowLayout {
