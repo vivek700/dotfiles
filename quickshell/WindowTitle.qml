@@ -12,5 +12,6 @@ RowLayout {
         font.family: Theme.font
         maximumLineCount: 1
         elide: Text.ElideRight
+        Layout.alignment: Qt.AlignVCenter
     }
 }

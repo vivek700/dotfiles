@@ -28,10 +28,12 @@ RowLayout {
             color: delegateRec.isActive ? Theme.accent : 'transparent'
 
             Text {
-                anchors.centerIn: parent
+                anchors.fill: parent
+                horizontalAlignment: Text.AlignHCenter
+                verticalAlignment: Text.AlignVCenter
                 text: delegateRec.wsNumber
                 color: delegateRec.isActive ? Theme.surface : delegateRec.hasWindow ? Theme.accent : Theme.muted
-                font.pixelSize: 13
+                font.pixelSize: Theme.fontSize
                 font.bold: delegateRec.isActive
                 font.family: Theme.font
             }

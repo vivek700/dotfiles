@@ -32,6 +32,7 @@ PanelWindow {
             font.family: Theme.font
             color: Theme.text
             font.pixelSize: Theme.fontSizeLg
+            Layout.alignment: Qt.AlignVCenter
         }
 
         Workspaces {

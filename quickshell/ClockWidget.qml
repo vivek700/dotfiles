@@ -5,7 +5,7 @@ Item {
     id: root
     property bool displayDate: false
     width: clockText.implicitWidth
-    height: clockText.implicitHeight
+    height: parent.height
 
     function shiftMonth(delta) {
         const d = new Date(calWidget.currentYear, calWidget.currentMonth + delta, 1);
@@ -21,7 +21,9 @@ Item {
 
     Text {
         id: clockText
-        anchors.verticalCenter: parent.verticalCenter
+        anchors.fill: parent
+        horizontalAlignment: Text.AlignHCenter
+        verticalAlignment: Text.AlignVCenter
         color: Theme.accent
         font.family: Theme.font
         font.pixelSize: Theme.fontSize
@@ -90,7 +92,7 @@ Item {
         id: calendarPopup
         visible: false
         anchor.item: clockText
-        anchor.margins.top: clockText.height + 4
+        anchor.margins.top: 22
         anchor.edges: Edges.Bottom
         anchor.gravity: Edges.Bottom
         implicitWidth: 300
