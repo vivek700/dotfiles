@@ -22,9 +22,9 @@ RowLayout {
             readonly property bool isActive: Hyprland.focusedWorkspace?.id === wsNumber
             readonly property bool hasWindow: Hyprland.workspaces.values.some(ws => ws.id === wsNumber)
 
-            width: 18
-            height: 18
-            radius: 4
+            width: 14
+            height: 14
+            radius: 3
             color: delegateRec.isActive ? Theme.accent : 'transparent'
 
             Text {
@@ -32,7 +32,7 @@ RowLayout {
                 horizontalAlignment: Text.AlignHCenter
                 verticalAlignment: Text.AlignVCenter
                 text: delegateRec.wsNumber
-                color: delegateRec.isActive ? Theme.surface : delegateRec.hasWindow ? Theme.accent : Theme.muted
+                color: delegateRec.hasWindow ? Theme.accent : Theme.muted 
                 font.pixelSize: Theme.fontSize
                 font.bold: delegateRec.isActive
                 font.family: Theme.font
