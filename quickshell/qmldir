@@ -12,3 +12,5 @@ Ram 1.0 Ram.qml
 Workspaces 1.0 Workspaces.qml
 Cpu 1.0 Cpu.qml
 CpuTemp 1.0 CpuTemp.qml
+singleton IdleState 1.0 IdleState.qml
+IdleButton 1.0 IdleButton.qml

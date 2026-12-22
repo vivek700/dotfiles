@@ -52,6 +52,7 @@ PanelWindow {
         spacing: 17
 
         Clipboard {}
+        IdleButton {}
         PipewireAudio {}
         Cpu {}
         Ram {}

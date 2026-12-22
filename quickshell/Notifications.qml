@@ -111,10 +111,8 @@ Item {
     Text {
         id: label
         leftPadding: 2
-        rightPadding: -4
         text: root.paused ? "\uf1f6" : "\uf0f3"
         color: root.count > 0 ? Theme.accent : Theme.muted
-        font.pixelSize: Theme.fontSize
         font.family: Theme.font
 
         MouseArea {

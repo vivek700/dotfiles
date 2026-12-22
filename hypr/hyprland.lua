@@ -269,7 +269,7 @@ local mainMod = "SUPER" -- Sets "Windows" key as main modifier
 -- quickshell
 hl.bind(mainMod .. " + CTRL + R", hl.dsp.exec_cmd("pkill qs && qs &"))
 hl.bind(mainMod .. " + B", hl.dsp.exec_cmd("pgrep qs > /dev/null && pkill qs || qs &"))
-hl.bind(mainMod .. " + K", hl.dsp.global("quickshell:clipboard"))
+hl.bind(mainMod .. " + semicolon", hl.dsp.global("quickshell:clipboard"))
 
 -- Example binds, see https://wiki.hypr.land/Configuring/Basics/Binds/ for more
 hl.bind(mainMod .. " + Q", hl.dsp.exec_cmd(terminal))

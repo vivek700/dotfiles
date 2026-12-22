@@ -27,7 +27,7 @@ Item {
 
     Text {
         id: label
-        text: "\uf2c9 " + String(root.temp).padStart(2) + "°C"
+        text: "\uf2c9 " + String(root.temp).padStart(1) + "°C"
         font.family: Theme.font
         font.pixelSize: Theme.fontSize
         color: Theme.accent
