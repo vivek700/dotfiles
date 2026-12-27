@@ -36,6 +36,7 @@ local browser = "thorium-browser-avx2"
 --
 hl.on("hyprland.start", function()
 	hl.exec_cmd("/usr/lib/hyprpolkitagent/hyprpolkitagent")
+	hl.exec_cmd("hyprpaper")
 	hl.exec_cmd(terminal)
 	hl.exec_cmd("nm-applet --indicator")
 	hl.exec_cmd("hyprsunset")
