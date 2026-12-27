@@ -54,7 +54,7 @@ end)
 -------------------------------
 
 -- See https://wiki.hypr.land/Configuring/Advanced-and-Cool/Environment-variables/
-hl.env("HYPRCURSOR_THEME", "theme_v_breeze")
+hl.env("HYPRCURSOR_THEME", "Breeze-Hypr-Dark")
 hl.env("HYPRCURSOR_SIZE", "32")
 
 hl.env("XDG_CURRENT_DESKTOP", "Hyprland")
